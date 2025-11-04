@@ -10,5 +10,26 @@
         - ${DATABASE_PORT}:5432
       volumes:
         - ./data/dbdata:/var/lib/postgresql/data:delegated
-        - ./conf/postgres/:/docker-entrypoint-initdb.d/
-        
+    # Name of the Docker Compose service
+    oracle:
+      # Docker Hub image (feel free to change the tag "latest" to any other available one)
+      image: gvenzl/oracle-free:latest
+      # Forward Oracle port to localhost
+      ports:
+        - "1521:1521"
+      # Provide passwords and other environment variables to the container
+      environment:
+        ORACLE_PASSWORD: TRUE
+        APP_USER: ${DATABASE_USER}
+        APP_USER_PASSWORD: password_i_should_change
+      # Customize healthcheck script options for startup
+      healthcheck:
+        test: ["CMD", "healthcheck.sh"]
+        interval: 10s
+        timeout: 5s
+        retries: 10
+        start_period: 5s
+        start_interval: 5s
+      # Mount a local SQL file to initialize your schema at startup
+      volumes:
+        - ./data/oracledbdata:/opt/oracle/oradata
